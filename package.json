@@ -1,0 +1,14 @@
+{
+  "name": "typhoon-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typhoon — batteries-included, end-to-end typesafe Go + TypeScript framework",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @typhoon/client && npm run build --workspace @typhoon/vite-plugin",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
