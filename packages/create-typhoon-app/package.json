@@ -1,0 +1,30 @@
+{
+  "name": "create-typhoon-app",
+  "version": "0.1.0",
+  "description": "Scaffold a new Typhoon app — Go + Vite/TypeScript, Postgres & Redis, end-to-end typesafe.",
+  "type": "module",
+  "bin": {
+    "create-typhoon-app": "index.js"
+  },
+  "files": [
+    "index.js",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "typhoon",
+    "go",
+    "golang",
+    "typescript",
+    "vite",
+    "rpc",
+    "typesafe",
+    "postgres",
+    "redis",
+    "scaffold",
+    "create"
+  ],
+  "license": "MIT"
+}
