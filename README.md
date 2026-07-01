@@ -64,10 +64,23 @@ typhoon/
 - **Node** 18+
 - **Docker** (for the Postgres + Redis dev services)
 
+## Develop & validate
+
+Working on Typhoon itself? One command validates the entire product — it builds
+the packages, runs the Go tests, scaffolds a fresh app, and smoke-tests it
+against real Postgres + Redis:
+
+```bash
+./scripts/e2e.sh     # or: make e2e   (needs Go, Node, Docker)
+```
+
+See [`AGENTS.md`](./AGENTS.md) for the full development workflow and `make help`
+for individual targets.
+
 ## Documentation
 
 - [`AGENTS.md`](./AGENTS.md) — how coding agents (and humans) build, run, and
-  validate a Typhoon app end to end.
+  validate Typhoon and the apps it scaffolds.
 - [`KNOWN_ISSUES.md`](./KNOWN_ISSUES.md)
 
 ## Status

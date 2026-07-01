@@ -21,8 +21,14 @@ SERVER_PID=""
 cleanup() { [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true; }
 trap cleanup EXIT
 
-echo "▸ Ensuring Postgres + Redis are up…"
-docker compose up -d --wait >/dev/null 2>&1 || docker compose up -d >/dev/null
+# In CI (or anywhere services are already provided on the expected ports), set
+# SMOKE_SKIP_COMPOSE=1 to skip starting docker compose.
+if [ -z "${SMOKE_SKIP_COMPOSE:-}" ]; then
+  echo "▸ Ensuring Postgres + Redis are up…"
+  docker compose up -d --wait >/dev/null 2>&1 || docker compose up -d >/dev/null
+else
+  echo "▸ Using pre-provisioned Postgres + Redis (SMOKE_SKIP_COMPOSE set)"
+fi
 
 echo "▸ Building server…"
 go build -o ./.typhoon/server . || fail "go build failed"

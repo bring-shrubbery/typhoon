@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  runtime:
+    name: Go runtime + TS packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: go build ./...
+      - run: go test ./...
+      - run: npm install
+      - run: npm run build
+
+  e2e:
+    name: End-to-end (scaffold + smoke)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: typhoon
+          POSTGRES_PASSWORD: typhoon
+          POSTGRES_DB: typhoon
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U typhoon -d typhoon"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://typhoon:typhoon@localhost:5432/typhoon?sslmode=disable
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install + build packages
+        run: |
+          npm install
+          npm run build
+      - name: Scaffold an app
+        run: node packages/create-typhoon-app/index.js "$RUNNER_TEMP/app" --no-git
+      - name: Smoke test the scaffolded app
+        working-directory: ${{ runner.temp }}/app
+        env:
+          SMOKE_SKIP_COMPOSE: "1"
+        run: ./scripts/smoke.sh
+      - name: Type-check + build the scaffolded app
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          npm run typecheck
+          go build ./...
